@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "routelp"
+version = "0.1.0"
+description = "Last-mile delivery planning on a real city road network: hub placement, LP assignment and CVRP routing"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.13",
+    "networkx>=3.2",
+    "osmnx>=2.0",
+    "folium>=0.17",
+    "matplotlib>=3.8",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+baseline = ["ortools>=9.10"]
+dev = ["pytest>=8", "hypothesis>=6.100", "ortools>=9.10"]
+
+[project.scripts]
+routelp = "routelp.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["routelp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long-running tests (exact solver, benchmarks)"]
