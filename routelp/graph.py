@@ -77,6 +77,13 @@ class RoadGraph:
     def n_edges(self) -> int:
         return len(self.indices)
 
+    def __getstate__(self):
+        # Ship only the arrays to worker processes, not cached adjacency lists.
+        state = self.__dict__.copy()
+        state["_adj"] = None
+        state.pop("_kdtree", None)
+        return state
+
     def adjacency(self) -> list[list[tuple[int, float]]]:
         """Adjacency lists of (head, seconds); cached, fast for pure-Python loops."""
         if self._adj is None:

@@ -7,6 +7,7 @@ single-source Dijkstra that stops as soon as every target is settled.
 
 from __future__ import annotations
 
+import multiprocessing as mp
 import os
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -39,7 +40,11 @@ def travel_time_matrix(g: RoadGraph, sources, targets=None, workers: int | None 
         _init(g, targets)
         return np.vstack(_rows(sources.tolist())) if len(sources) else np.zeros((0, len(targets)))
     batches = [sources[i: i + chunk].tolist() for i in range(0, len(sources), chunk)]
-    with ProcessPoolExecutor(max_workers=workers, initializer=_init, initargs=(g, targets)) as ex:
+    # forkserver: forking a process that already runs threads (BLAS, HiGHS)
+    # can deadlock, so workers start from a clean server process instead.
+    ctx = mp.get_context("forkserver")
+    with ProcessPoolExecutor(max_workers=workers, mp_context=ctx, initializer=_init,
+                             initargs=(g, targets)) as ex:
         rows = [r for batch in ex.map(_rows, batches) for r in batch]
     return np.vstack(rows)
 
