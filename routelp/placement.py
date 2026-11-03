@@ -164,16 +164,20 @@ class ContinuousPlacement(PlacementModel):
 
 
 def candidate_sites(g: RoadGraph, m: int, seed: int = 0) -> np.ndarray:
-    """m candidate hub sites spread over the city (farthest-point sampling)."""
+    """About m candidate hub sites spread evenly over the city.
+
+    Lays a square grid over the graph's bounding box and takes the road node
+    nearest each cell centre (farthest-point sampling would favour the edge
+    of the map, where no hub belongs).
+    """
+    side = max(1, int(np.ceil(np.sqrt(m))))
+    xs = np.linspace(g.x.min(), g.x.max(), side + 2)[1:-1]
+    ys = np.linspace(g.y.min(), g.y.max(), side + 2)[1:-1]
     rng = np.random.default_rng(seed)
-    pts = np.column_stack([g.x, g.y])
-    chosen = [int(rng.integers(g.n_nodes))]
-    d = ((pts - pts[chosen[0]]) ** 2).sum(1)
-    for _ in range(1, m):
-        nxt = int(d.argmax())
-        chosen.append(nxt)
-        d = np.minimum(d, ((pts - pts[nxt]) ** 2).sum(1))
-    return np.array(chosen, dtype=np.int64)
+    cells = [(x, y) for x in xs for y in ys]
+    order = rng.permutation(len(cells))[:m]
+    nodes = {g.nearest_node(*cells[i]) for i in order}
+    return np.array(sorted(nodes), dtype=np.int64)
 
 
 def solve_p_median(T: np.ndarray, w: np.ndarray, k: int, capacity: np.ndarray | None = None,
