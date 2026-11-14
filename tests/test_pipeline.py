@@ -25,3 +25,11 @@ def test_weber_placement_pipeline():
                      workers=1, vehicle_capacity=30)
     r = run_city(cfg)
     assert len(r.placement.hubs) == 2
+
+
+def test_seeded_city_plan_is_reproducible():
+    cfg = CityConfig(city="grid", n_orders=50, n_hubs=2, workers=1, route_iters=200,
+                     vehicle_capacity=30, n_candidates=12, seed=4)
+    a, b = run_city(cfg), run_city(cfg)
+    assert a.summary()["route_cost_lp_s"] == b.summary()["route_cost_lp_s"]
+    assert [h.solution.routes for h in a.plans["lp"].hubs] == [h.solution.routes for h in b.plans["lp"].hubs]

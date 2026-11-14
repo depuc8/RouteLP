@@ -37,7 +37,8 @@ class CityConfig:
     size_range: tuple[int, int] = (1, 8)
     clustered: bool = True
     routing: str = "sa"  # savings | ls | sa
-    route_time_s: float = 2.0  # SA budget per hub
+    route_iters: int = 1500  # SA iterations per customer (iterations, not seconds,
+                             # so a seeded run is exactly reproducible)
     seed: int = 0
     workers: int = 0  # matrix worker processes (0 = all cores)
 
@@ -109,7 +110,7 @@ def load_city(cfg: CityConfig) -> RoadGraph:
 def route_hubs(cfg: CityConfig, M: np.ndarray, orders: Orders, hubs: np.ndarray,
                assignment: Assignment, name: str) -> CityPlan:
     k = len(hubs)
-    solver = HeuristicSolver(cfg.routing)
+    solver = HeuristicSolver(cfg.routing, iters_per_customer=cfg.route_iters)
     plans = []
     for j in range(k):
         idx = np.flatnonzero(assignment.hub_of == j)
@@ -122,8 +123,7 @@ def route_hubs(cfg: CityConfig, M: np.ndarray, orders: Orders, hubs: np.ndarray,
         if len(idx) == 0:
             sol = Solution([], 0.0, solver=solver.name)
         else:
-            sol = solver.solve(inst, time_limit=cfg.route_time_s if cfg.routing == "sa" else None,
-                               seed=cfg.seed)
+            sol = solver.solve(inst, seed=cfg.seed)
         assert_feasible(inst, sol)  # a plan that fails is a bug, never a result
         plans.append(HubPlan(int(hubs[j]), idx.tolist(), sol, inst))
     return CityPlan(name, assignment, plans)

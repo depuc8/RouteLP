@@ -29,7 +29,7 @@ def cmd_plan(a):
 
     cfg = CityConfig(city=a.city, radius_m=a.radius, n_orders=a.orders, n_hubs=a.hubs,
                      placement=a.placement, hub_slack=a.slack, vehicle_capacity=a.vehicle_capacity,
-                     routing=a.routing, route_time_s=a.route_time, seed=a.seed, workers=a.workers)
+                     routing=a.routing, route_iters=a.route_iters, seed=a.seed, workers=a.workers)
     res = run_city(cfg)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -46,7 +46,7 @@ def cmd_scenarios(a):
     from .pipeline import CityConfig
     from .scenarios import run_scenarios, scenario_grid
 
-    base = CityConfig(city=a.city, radius_m=a.radius, routing=a.routing, route_time_s=a.route_time,
+    base = CityConfig(city=a.city, radius_m=a.radius, routing=a.routing, route_iters=a.route_iters,
                       placement=a.placement, vehicle_capacity=a.vehicle_capacity)
     cfgs = scenario_grid(base, n_orders=_ints(a.orders), n_hubs=_ints(a.hubs),
                          hub_slack=_floats(a.slack), seed=_ints(a.seeds))
@@ -75,7 +75,8 @@ def main(argv=None):
         sp.add_argument("--placement", choices=["pmedian", "weber"], default="pmedian")
         sp.add_argument("--vehicle-capacity", type=int, default=60)
         sp.add_argument("--routing", choices=["savings", "ls", "sa"], default="sa")
-        sp.add_argument("--route-time", type=float, default=2.0, help="SA seconds per hub")
+        sp.add_argument("--route-iters", type=int, default=1500,
+                        help="SA iterations per customer (deterministic for a seed)")
         sp.add_argument("--workers", type=int, default=0)
 
     sp = sub.add_parser("plan", help="plan one city scenario and draw the routes")
