@@ -24,16 +24,14 @@ class ORToolsSolver(RoutingSolver):
         n1 = inst.n_customers + 1
         dist = np.rint(inst.dist * self.scale).astype(np.int64).tolist()
         demand = [int(x) for x in inst.demand]
-        vehicles = n1 - 1 if n1 > 1 else 1
+        vehicles = max(1, n1 - 1)  # fleet size is free: unused vehicles cost nothing
         manager = pywrapcp.RoutingIndexManager(n1, vehicles, 0)
         routing = pywrapcp.RoutingModel(manager)
-
-        def cost(i, j):
-            return dist[manager.IndexToNode(i)][manager.IndexToNode(j)]
-
-        transit = routing.RegisterTransitCallback(cost)
+        # Native matrix and vector callbacks: Python lambdas would make every
+        # arc lookup cross the C++/Python boundary and throttle the search.
+        transit = routing.RegisterTransitMatrix(dist)
         routing.SetArcCostEvaluatorOfAllVehicles(transit)
-        dem = routing.RegisterUnaryTransitCallback(lambda i: demand[manager.IndexToNode(i)])
+        dem = routing.RegisterUnaryTransitVector(demand)
         routing.AddDimensionWithVehicleCapacity(dem, 0, [int(inst.capacity)] * vehicles, True, "Load")
 
         params = pywrapcp.DefaultRoutingSearchParameters()
