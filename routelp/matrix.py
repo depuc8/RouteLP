@@ -43,6 +43,8 @@ def travel_time_matrix(g: RoadGraph, sources, targets=None, workers: int | None 
     # forkserver: forking a process that already runs threads (BLAS, HiGHS)
     # can deadlock, so workers start from a clean server process instead.
     ctx = mp.get_context("forkserver")
+    # Import the heavy modules once in the server so each worker forks warm.
+    ctx.set_forkserver_preload(["numpy", "scipy.sparse", "routelp.shortest_paths"])
     with ProcessPoolExecutor(max_workers=workers, mp_context=ctx, initializer=_init,
                              initargs=(g, targets)) as ex:
         rows = [r for batch in ex.map(_rows, batches) for r in batch]

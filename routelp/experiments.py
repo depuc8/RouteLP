@@ -239,7 +239,7 @@ def exp_shortest(out: Path, quick=False, pairs=1000):
 
 
 # ------------------------------------------------------------------ matrix
-def exp_matrix(out: Path, quick=False, n_points=400):
+def exp_matrix(out: Path, quick=False, n_points=1200):
     from .matrix import travel_time_matrix
     from .orders import generate_orders
     from .pipeline import CityConfig, load_city
