@@ -4,6 +4,6 @@ __pycache__/
 .pytest_cache/
 .hypothesis/
 data/cache/
-results/
+/results/
 *.egg-info/
 build/
