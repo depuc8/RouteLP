@@ -343,6 +343,9 @@ Three separate questions are tested:
 GitHub Actions runs the test suite and a quick version of every experiment,
 including small CVRPLIB instances, on each push.
 
+Answers to the spec's interview questions, tied to these measurements:
+[`docs/interview_notes.md`](docs/interview_notes.md).
+
 ## Known limits
 
 * **Synthetic orders.** No real order data is used.
